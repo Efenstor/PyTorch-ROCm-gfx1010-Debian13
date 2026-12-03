@@ -22,7 +22,7 @@ This will install both the latest ROCm and latest Torch specifically for gfx1010
 
 `bin/pip uninstall torch torchvision torchaudio triton`
 
-I also recommend installing the AMD-specific versions of *numpy	* and *pillow* if your project uses them (e.g. ComfyUI):
+I also recommend installing the AMD-specific versions of *numpy* and *pillow* if your project uses them (e.g. ComfyUI):
 
 `bin/pip install --index-url https://stable.repo.amd.com/rocm/whl-next/ numpy pillow`
 
