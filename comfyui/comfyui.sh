@@ -8,21 +8,21 @@
 
 # The defaults should be almost crash-safe
 # (use anything for True or nothing for False)
-dynamic_vram=
-reserve_vram=12.0    # default = 1.0
+nodynamic_vram=
+reserve_vram=12.0   # default = 1.0; for 6GB VRAM = 12.0
 vram_headroom=0.5   # default = 0.5
 gc_threshold=0.6    # default = 0.6
 max_split_size=256  # default = 256
 preview_method=auto
 auto_launch=1
 garbage_collector=
-attention=0
+attention=1
 profile_path="/sys/class/drm/card0/device/pp_power_profile_mode"
 profile_compute=5  # cat /sys/class/drm/card0/device/pp_power_profile_mode
-profile_default=0
+profile_default=1
 cache_classic=
-interactive=
 lowvram=
+novram=
 dsm=
 custom=
 caffeinate=
@@ -63,7 +63,7 @@ script_dir="$(realpath $(dirname $0))"
 cd "$script_dir"
 
 # Parse the named parameters
-optstr="?hac:dfgijklmnop:q:r:s:t:vw:y"
+optstr="?hac:dfgijklmnop:q:r:s:t:uvw:y"
 while getopts $optstr opt
 do
   case "$opt" in
@@ -73,7 +73,6 @@ do
     d) dsm="--disable-smart-memory" ;;
     f) caffeinate=1 ;;
     g) garbage_collector=1 ;;
-    i) interactive=1 ;;
     j) firejail=1 ;;
     k) fast_disk="--fast-disk" ;;
     l) lowvram="--lowvram" ;;
@@ -85,9 +84,10 @@ do
     r) reserve_vram="$OPTARG" ;;
     s) max_split_size="$OPTARG" ;;
     t) gc_threshold="$OPTARG" ;;
+    u) novram="--novram" ;;
     v) cache_classic="--cache-classic" ;;
     w) fj_whitelist="$OPTARG" ;;
-    y) dynamic_vram=1 ;;
+    y) nodynamic_vram=1 ;;
     :) echo "Missing argument for -$OPTARG" >&2
        exit 1 ;;
   esac
@@ -106,7 +106,6 @@ if [ "$help" ]; then
   echo "-d: disable smart memory (same as -l but different strategy)"
   echo "-f: prevent sleep (requires the caffeine tool)"
   echo "-g: use garbage collector"
-  echo "-i: interactive mode"
   echo "-j: run ComfyUI in firejail"
   echo "-k: use --fast-disk (recommended for NVMEs)"
   echo "-l: use --lowvram (makes everything very slow but fights OOM errors)"
@@ -115,8 +114,8 @@ if [ "$help" ]; then
   echo "-o: switch the amdgpu profile to COMPUTE, see NOTE 1 below (default=$profile_compute)"
   echo "-p: preview method (default=$preview_method)"
   echo "-q: specify attention method:"
-  echo "    0 = split-cross-attention (default)"
-  echo "    1 = quad-cross-attention"
+  echo "    0 = split-cross-attention"
+  echo "    1 = quad-cross-attention (default)"
   echo "    2 = sage-attention"
   echo "    3 = pytorch-cross-attention"
   echo "    4 = flash-attention"
@@ -124,9 +123,10 @@ if [ "$help" ]; then
   echo "-r: reserve_vram size (GB, default=$reserve_vram)"
   echo "-s: garbage collector max_split_size size (MB, default=$max_split_size)"
   echo "-t: garbage collector threshold (0..1 VRAM, default=$gc_threshold)"
+  echo "-u: use --novram, best mode for 6 GB of VRAM"
   echo "-v: use classic (aggressive) caching"
   echo "-w: whitelist a directory in firejail"
-  echo "-y: use Dynamic VRAM"
+  echo "-y: do not use Dynamic VRAM"
   echo "
 NOTE 1: For this option to work the profile file must be user-writable.
   You can acheive this by making a startup script with the following command:
@@ -145,8 +145,8 @@ fi
 if [ "$auto_launch" ]; then
   auto_launch="--auto-launch"
 fi
-if [ "$dynamic_vram" ]; then
-  dynamic_vram="--enable-dynamic-vram"
+if [ "$nodynamic_vram" ]; then
+  nodynamic_vram="--disable-dynamic-vram"
 fi
 if [ "$reserve_vram" ]; then
   reserve_vram="--reserve-vram $reserve_vram"
@@ -164,16 +164,6 @@ case "$attention" in
   4) attention="--use-flash-attention" ;;
   5) attention="--use-ck-attention" ;;
 esac
-
-# Interactive questions
-if [ "$interactive" ]; then
-  read -p "Use --lowvram? (very slow but helps against OOM errors) y/N " a
-  if [ "$a" = 'y' ]; then
-    lowvram="--lowvram"
-  else
-    lowvram=
-  fi
-fi
 
 # Try to get the current profile
 if [ "$switch_profile" ]; then
@@ -236,18 +226,20 @@ if [ $garbage_collector ]; then
 fi
 echo "export FLASH_ATTENTION_TRITON_AMD_ENABLE=TRUE" >> "$launcher"
 echo "export MIOPEN_FIND_MODE=2" >> "$launcher"
+echo "export OMP_NUM_THREADS=1" >> "$launcher"
 if [ $firejail ]; then
   printf "firejail --profile=$fjprofile " >> "$launcher"
 fi
 echo "\"$script_dir\"/bin/python ComfyUI/main.py \
 $tempdir_arg \
 $lowvram \
+$novram \
 $dsm \
 $reserve_vram \
 $vram_headroom \
 --preview-method $preview_method \
 --fast \
-$dynamic_vram \
+$nodynamic_vram \
 $cache_classic \
 $attention \
 $fast_disk \

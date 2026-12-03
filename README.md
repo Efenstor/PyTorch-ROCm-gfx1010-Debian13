@@ -1,5 +1,37 @@
 # PyTorch for Radeon RX 5600/5700 (gfx1010) building instructions for Debian 13 (trixie)
 
+---
+
+## TheRock
+
+As of December 3, 2027 the solution described in the main article below (as well as the pre-built wheels) has *almost* become deprecated. It already can be successfully replaced by the multi-arch Torch wheels and ROCm repositories officially made by [TheRock](https://github.com/ROCm/TheRock) for AMD.
+
+**Important caveat**: for the *TheRock* builds to work you need a much more recent Linux kernel than the Debian 13 stable kernel. Instead install the latest kernel from the [Debian backports](https://backports.debian.org).
+
+For example:
+
+1. Add backports line to */etc/apt/sources.list*: `deb http://ftp.debian.org/debian/ trixie-backports main non-free-firmware contrib non-free`
+2. apt update
+3. apt install linux-image-7.3.4+deb13-amd64 linux-base:amd64=4.17~bpo13+1
+
+To use the *TheRock* builds you don't have to install ROCm system-wide, instead you can install everything as Python wheels inside a venv, no root is required for ROCm to work. For example:
+
+`bin/pip install --index-url https://stable.repo.amd.com/rocm/whl-next/ "torch[device-gfx1010]" "torchvision[device-gfx1010]" torchaudio`
+
+This will install both the latest ROCm and latest Torch specifically for gfx1010, you don't need anything else. For details see the [TheRock instructions](https://github.com/ROCm/TheRock/blob/main/RELEASES.md#installing-multi-arch-releases).
+
+**Important note**: If you had any other version of Torch, Torch Vision or Torch Audio installed in your venv you have to uninstall it first. Also be sure to uninstall Triton if you had it installed, gfx1010 is still incompatible with Triton. For example:
+
+`bin/pip uninstall torch torchvision torchaudio triton`
+
+I also recommend installing the AMD-specific versions of *numba* and *pillow* if your project uses them (e.g. ComfyUI):
+
+`bin/pip install --index-url https://stable.repo.amd.com/rocm/whl-next/ numba pillow`
+
+---
+
+## DEPRECATED!
+
 **IMPORTANT**: For the detailed explanation on what is this and how to use it see the instructions for building the older version: https://github.com/Efenstor/PyTorch-ROCm-gfx1010
 
 **Prebuilt wheels** (2026-03-15): see the *prebuilt* directory.
