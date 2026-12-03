@@ -1,7 +1,5 @@
 # PyTorch for Radeon RX 5600/5700 (gfx1010) building instructions for Debian 13 (trixie)
 
----
-
 ## TheRock
 
 As of December 3, 2027 the solution described in the main article below (as well as the pre-built wheels) has *almost* become deprecated. It already can be successfully replaced by the multi-arch Torch wheels and ROCm repositories officially made by [TheRock](https://github.com/ROCm/TheRock) for AMD.
@@ -24,11 +22,9 @@ This will install both the latest ROCm and latest Torch specifically for gfx1010
 
 `bin/pip uninstall torch torchvision torchaudio triton`
 
-I also recommend installing the AMD-specific versions of *numba* and *pillow* if your project uses them (e.g. ComfyUI):
+I also recommend installing the AMD-specific versions of *numpy	* and *pillow* if your project uses them (e.g. ComfyUI):
 
-`bin/pip install --index-url https://stable.repo.amd.com/rocm/whl-next/ numba pillow`
-
----
+`bin/pip install --index-url https://stable.repo.amd.com/rocm/whl-next/ numpy pillow`
 
 ## DEPRECATED!
 
