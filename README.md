@@ -22,7 +22,7 @@ This will install both the latest ROCm and latest Torch specifically for gfx1010
 
 `bin/pip uninstall torch torchvision torchaudio`
 
-Concerning *Triton* it is a bit complicated: it is **required** by Torch (even the ROCm version) but is **incompatible** with gfx1010 and the whole RDNA1 architecture, so you either have to uninstall it as well or, if your project has such an option, disable it. For example, for ComfyUI you can use the `--disable-triton-backend` argument.
+Concerning *Triton* it is a bit complicated: it is **required** by Torch (even the ROCm version) but is **incompatible** with gfx1010 and the whole RDNA1 architecture, so you have to disable it by setting the `TORCH_DISABLE_NATIVE_JIT=1` environment variable. Some projects may also require disabling the Triton-related functionality, for example, for ComfyUI you should use the `--disable-triton-backend` command-line option.
 
 I also recommend installing the AMD-specific versions of *numpy* and *pillow* if your project uses them (e.g. ComfyUI):
 

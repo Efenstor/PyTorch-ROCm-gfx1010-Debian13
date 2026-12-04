@@ -224,7 +224,7 @@ echo '#!/bin/sh' > "$launcher"
 if [ $garbage_collector ]; then
   echo "export $garbage_collector" >> "$launcher"
 fi
-echo "export FLASH_ATTENTION_TRITON_AMD_ENABLE=TRUE" >> "$launcher"
+echo "export TORCH_DISABLE_NATIVE_JIT=1" >> "$launcher"
 echo "export MIOPEN_FIND_MODE=2" >> "$launcher"
 echo "export OMP_NUM_THREADS=1" >> "$launcher"
 if [ $firejail ]; then
@@ -237,6 +237,7 @@ $novram \
 $dsm \
 $reserve_vram \
 $vram_headroom \
+--disable-triton-backend \
 --preview-method $preview_method \
 --fast \
 $nodynamic_vram \
@@ -248,13 +249,6 @@ $custom \
 $offline \
 $auto_launch" >> "$launcher"
 chmod +x "$launcher"
-
-# excluded options
-#export TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1
-#--normalvram \
-#--disable-triton-backend \
-#--fp32-vae \
-#--disable-nvml-pressure \
 
 # Execute
 trap "catchbreak" INT
