@@ -14,7 +14,7 @@ For example:
 
 To use the *TheRock* builds you don't have to install ROCm system-wide, instead you can install everything as Python wheels inside a venv, no root is required for ROCm to work. For example:
 
-`bin/pip install --index-url https://stable.repo.amd.com/rocm/whl-next/ -U "torch[device-gfx1010]" "torchvision[device-gfx1010]" torchaudio`
+`bin/pip install --index-url https://stable.repo.amd.com/rocm/whl-next/ -U "torch[device-gfx1010]" "torchvision[device-gfx1010]" torchaudio triton`
 
 This will install both the latest ROCm and latest Torch specifically for gfx1010, you don't need anything else. For details see the [TheRock instructions](https://github.com/ROCm/TheRock/blob/main/RELEASES.md#installing-multi-arch-releases).
 
