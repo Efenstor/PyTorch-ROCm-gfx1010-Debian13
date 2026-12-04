@@ -2,4 +2,6 @@
 
 cd ComfyUI
 git pull
-grep -vEi "torch|torchvision|torchaudio" requirements.txt | ../bin/pip install -U -r /dev/stdin
+../bin/pip freeze | grep -Ei "^torch|triton|numpy|pillow" > constraints.txt
+../bin/pip install -U -r requirements.txt -c constraints.txt
+

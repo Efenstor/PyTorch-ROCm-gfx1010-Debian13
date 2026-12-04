@@ -14,17 +14,19 @@ For example:
 
 To use the *TheRock* builds you don't have to install ROCm system-wide, instead you can install everything as Python wheels inside a venv, no root is required for ROCm to work. For example:
 
-`bin/pip install --index-url https://stable.repo.amd.com/rocm/whl-next/ "torch[device-gfx1010]" "torchvision[device-gfx1010]" torchaudio`
+`bin/pip install --index-url https://stable.repo.amd.com/rocm/whl-next/ -U "torch[device-gfx1010]" "torchvision[device-gfx1010]" torchaudio`
 
 This will install both the latest ROCm and latest Torch specifically for gfx1010, you don't need anything else. For details see the [TheRock instructions](https://github.com/ROCm/TheRock/blob/main/RELEASES.md#installing-multi-arch-releases).
 
-**Important note**: If you had any other version of Torch, Torch Vision or Torch Audio installed in your venv you have to uninstall it first. Also be sure to uninstall Triton if you had it installed, gfx1010 is still incompatible with Triton. For example:
+**Important note**: If you had any other version of Torch, Torch Vision or Torch Audio installed in your venv you have to uninstall it first. For example:
 
-`bin/pip uninstall torch torchvision torchaudio triton`
+`bin/pip uninstall torch torchvision torchaudio`
+
+Concerning *Triton* it is a bit complicated: it is **required** by Torch (even the ROCm version) but is **incompatible** with gfx1010 and the whole RDNA1 architecture, so you either have to uninstall it as well or, if your project has such an option, disable it. For example, for ComfyUI you can use the `--disable-triton-backend` argument.
 
 I also recommend installing the AMD-specific versions of *numpy* and *pillow* if your project uses them (e.g. ComfyUI):
 
-`bin/pip install --index-url https://stable.repo.amd.com/rocm/whl-next/ numpy pillow`
+`bin/pip install --index-url https://stable.repo.amd.com/rocm/whl-next/ -U numpy pillow`
 
 ## DEPRECATED!
 

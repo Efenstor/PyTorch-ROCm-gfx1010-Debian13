@@ -10,7 +10,7 @@
 # (use anything for True or nothing for False)
 nodynamic_vram=
 reserve_vram=12.0   # default = 1.0; for 6GB VRAM = 12.0
-vram_headroom=0.5   # default = 0.5
+vram_headroom=1.0   # default = 0.5
 gc_threshold=0.6    # default = 0.6
 max_split_size=256  # default = 256
 preview_method=auto
